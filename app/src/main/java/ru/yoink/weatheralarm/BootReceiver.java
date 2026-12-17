@@ -6,6 +6,15 @@ import android.content.Intent;
 
 public class BootReceiver extends BroadcastReceiver {
     @Override public void onReceive(Context context, Intent intent) {
-        if (Prefs.getBoolean(context, "enabled", false)) AlarmScheduler.scheduleDaily(context);
+        final PendingResult pr = goAsync();
+        final Context app = context.getApplicationContext();
+        AppDb.IO.execute(() -> {
+            try {
+                AppDb.migrateLegacyPrefs(app);
+                AlarmScheduler.rescheduleAllSync(app);
+            } finally {
+                pr.finish();
+            }
+        });
     }
 }

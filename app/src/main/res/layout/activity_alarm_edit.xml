@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+
+    <ru.yoink.weatheralarm.WeatherSceneView
+        android:id="@+id/scene"
+        android:layout_width="match_parent" android:layout_height="match_parent"/>
+
+    <ScrollView
+        android:layout_width="match_parent" android:layout_height="match_parent"
+        android:fitsSystemWindows="true" android:fillViewport="true"
+        android:scrollbars="vertical" android:fadeScrollbars="false"
+        android:scrollbarSize="4dp" android:scrollbarThumbVertical="@drawable/scrollbar_thumb">
+
+        <LinearLayout
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:padding="20dp">
+
+            <TextView android:id="@+id/editTitle" style="@style/Label"
+                android:text="Новый будильник" android:layout_marginBottom="14dp"/>
+
+            <LinearLayout
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical" android:background="@drawable/card_glass"
+                android:padding="20dp" android:layout_marginBottom="14dp">
+                <TextView style="@style/Label" android:text="Время"/>
+                <TextView android:id="@+id/timeText"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="07:00" android:textSize="64sp"
+                    android:fontFamily="sans-serif-light" android:textColor="@color/ink"
+                    android:layout_marginTop="4dp" android:clickable="true" android:focusable="true"
+                    android:background="?attr/selectableItemBackground"/>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical" android:background="@drawable/card_glass"
+                android:padding="20dp" android:layout_marginBottom="14dp">
+                <TextView style="@style/Label" android:text="Дни недели"
+                    android:layout_marginBottom="10dp"/>
+                <HorizontalScrollView
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:scrollbars="none">
+                    <LinearLayout
+                        android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+                        <TextView android:id="@+id/dayMon" style="@style/WeatherChip"
+                            android:minWidth="48dp" android:text="Пн"/>
+                        <TextView android:id="@+id/dayTue" style="@style/WeatherChip"
+                            android:minWidth="48dp" android:text="Вт"/>
+                        <TextView android:id="@+id/dayWed" style="@style/WeatherChip"
+                            android:minWidth="48dp" android:text="Ср"/>
+                        <TextView android:id="@+id/dayThu" style="@style/WeatherChip"
+                            android:minWidth="48dp" android:text="Чт"/>
+                        <TextView android:id="@+id/dayFri" style="@style/WeatherChip"
+                            android:minWidth="48dp" android:text="Пт"/>
+                        <TextView android:id="@+id/daySat" style="@style/WeatherChip"
+                            android:minWidth="48dp" android:text="Сб"/>
+                        <TextView android:id="@+id/daySun" style="@style/WeatherChip"
+                            android:minWidth="48dp" android:text="Вс"/>
+                    </LinearLayout>
+                </HorizontalScrollView>
+                <TextView
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="Без выбранных дней сработает один раз"
+                    android:textSize="12sp" android:textColor="@color/ink_faint"
+                    android:layout_marginTop="8dp"/>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical" android:background="@drawable/card_glass"
+                android:padding="20dp" android:layout_marginBottom="14dp">
+                <TextView style="@style/Label" android:text="Название"
+                    android:layout_marginBottom="10dp"/>
+                <EditText android:id="@+id/alarmName"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:hint="Например, Работа" android:inputType="textCapSentences"
+                    android:maxLength="40"
+                    android:background="@drawable/input_glass" android:padding="14dp"
+                    android:textSize="15sp"/>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical" android:background="@drawable/card_glass"
+                android:padding="20dp" android:layout_marginBottom="14dp">
+                <TextView style="@style/Label" android:text="Звук"
+                    android:layout_marginBottom="10dp"/>
+                <LinearLayout
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+                    <TextView android:id="@+id/modeWeather" style="@style/WeatherChip"
+                        android:text="По погоде"/>
+                    <TextView android:id="@+id/modeFixed" style="@style/WeatherChip"
+                        android:text="Фиксированный"/>
+                </LinearLayout>
+                <HorizontalScrollView android:id="@+id/fixedRow"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp" android:scrollbars="none"
+                    android:visibility="gone">
+                    <LinearLayout
+                        android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+                        <TextView android:id="@+id/chipBirds" style="@style/WeatherChip"
+                            android:text="Птицы" app:drawableTopCompat="@drawable/ic_sun"/>
+                        <TextView android:id="@+id/chipClouds" style="@style/WeatherChip"
+                            android:text="Облака" app:drawableTopCompat="@drawable/ic_cloud"/>
+                        <TextView android:id="@+id/chipRain" style="@style/WeatherChip"
+                            android:text="Дождь" app:drawableTopCompat="@drawable/ic_rain"/>
+                        <TextView android:id="@+id/chipSnow" style="@style/WeatherChip"
+                            android:text="Снег" app:drawableTopCompat="@drawable/ic_snow"/>
+                        <TextView android:id="@+id/chipThunder" style="@style/WeatherChip"
+                            android:text="Гроза" app:drawableTopCompat="@drawable/ic_thunder"/>
+                        <TextView android:id="@+id/chipFog" style="@style/WeatherChip"
+                            android:text="Туман" app:drawableTopCompat="@drawable/ic_fog"/>
+                        <TextView android:id="@+id/chipDefault" style="@style/WeatherChip"
+                            android:text="Обычный" app:drawableTopCompat="@drawable/ic_bell"/>
+                    </LinearLayout>
+                </HorizontalScrollView>
+                <TextView
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="Нажми на мелодию, чтобы выбрать и послушать"
+                    android:textSize="12sp" android:textColor="@color/ink_faint"
+                    android:layout_marginTop="8dp"/>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical" android:background="@drawable/card_glass"
+                android:padding="20dp" android:layout_marginBottom="14dp">
+                <LinearLayout
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:gravity="center_vertical">
+                    <TextView style="@style/Label" android:layout_width="0dp" android:layout_weight="1"
+                        android:text="Вибрация"/>
+                    <androidx.appcompat.widget.SwitchCompat
+                        android:id="@+id/vibrate"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:thumb="@drawable/switch_thumb" app:track="@drawable/switch_track"/>
+                </LinearLayout>
+                <TextView
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="Вибрировать при звонке"
+                    android:textSize="12sp" android:textColor="@color/ink_faint"
+                    android:layout_marginTop="8dp"/>
+            </LinearLayout>
+
+            <Button android:id="@+id/save"
+                android:layout_width="match_parent" android:layout_height="56dp"
+                android:text="Сохранить" android:textColor="@color/btn_primary_text"
+                android:textAllCaps="false" android:textSize="16sp"
+                android:fontFamily="sans-serif-medium"
+                android:background="@drawable/btn_primary"
+                android:layout_marginBottom="10dp"/>
+            <Button android:id="@+id/cancel"
+                android:layout_width="match_parent" android:layout_height="48dp"
+                android:text="Отмена" android:textColor="@color/ink"
+                android:textAllCaps="false" android:background="@drawable/btn_ghost"
+                android:layout_marginBottom="8dp"/>
+        </LinearLayout>
+    </ScrollView>
+</FrameLayout>

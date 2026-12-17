@@ -24,6 +24,9 @@ public class AlarmService extends Service {
     public static final String ACTION_DISMISS = "ru.yoink.weatheralarm.DISMISS";
     public static final String ACTION_SNOOZE  = "ru.yoink.weatheralarm.SNOOZE";
 
+    public static final String EXTRA_SOUND_MODE = "sound_mode";
+    public static final String EXTRA_FIXED_SOUND = "fixed_sound";
+
     private static final String CHANNEL_ID = "alarm";
     private static final int NOTIF_ID = 1;
 
@@ -32,6 +35,10 @@ public class AlarmService extends Service {
     private PowerManager.WakeLock wakeLock;
     private boolean started;
     private float volume = 0.05f;
+
+    private long curAlarmId;
+    private int curSoundMode = Alarm.SOUND_WEATHER;
+    private String curFixedSound = "default_sound";
 
     private final Runnable ramp = new Runnable() {
         @Override public void run() {
@@ -51,7 +58,11 @@ public class AlarmService extends Service {
                 ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
 
         if (ACTION_DISMISS.equals(action)) { shutdown(); return START_NOT_STICKY; }
-        if (ACTION_SNOOZE.equals(action)) { AlarmScheduler.snooze(this, 10); shutdown(); return START_NOT_STICKY; }
+        if (ACTION_SNOOZE.equals(action)) {
+            AlarmScheduler.snooze(this, curAlarmId, 10); // 10 мин — до шага 4 (настройки)
+            shutdown();
+            return START_NOT_STICKY;
+        }
 
         if (wakeLock == null) {
             wakeLock = getSystemService(PowerManager.class)
@@ -62,11 +73,19 @@ public class AlarmService extends Service {
         if (!started) {
             started = true;
             boolean test = ACTION_TEST.equals(action);
+            if (intent != null) {
+                curAlarmId = intent.getLongExtra(AlarmScheduler.EXTRA_ALARM_ID, 0);
+                curSoundMode = intent.getIntExtra(EXTRA_SOUND_MODE, Alarm.SOUND_WEATHER);
+                String fs = intent.getStringExtra(EXTRA_FIXED_SOUND);
+                if (fs != null) curFixedSound = fs;
+            }
             new Thread(() -> {
                 WeatherClient.Category cat = WeatherClient.currentWithFallback(this);
                 handler.post(() -> {
-                    notifyText("За окном: " + WeatherClient.label(cat));
-                    play(Sounds.forCategory(cat));
+                    boolean fixed = curSoundMode == Alarm.SOUND_FIXED;
+                    notifyText(fixed ? "Мелодия: " + Sounds.labelForName(curFixedSound)
+                            : "За окном: " + WeatherClient.label(cat));
+                    play(fixed ? Sounds.byName(curFixedSound) : Sounds.forCategory(cat));
                     if (test) startActivity(new Intent(this, AlarmActivity.class)
                             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
                 });

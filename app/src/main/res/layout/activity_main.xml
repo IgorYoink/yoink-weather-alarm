@@ -78,41 +78,34 @@
                 android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:orientation="vertical" android:background="@drawable/card_glass"
                 android:padding="20dp" android:layout_marginBottom="14dp">
-                <LinearLayout
+                <TextView style="@style/Label" android:text="Будильники"/>
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/alarmsList"
                     android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:orientation="horizontal" android:gravity="center_vertical">
-                    <TextView style="@style/Label" android:layout_width="0dp" android:layout_weight="1"
-                        android:text="Будильник"/>
-                    <androidx.appcompat.widget.SwitchCompat
-                        android:id="@+id/enabled"
-                        android:layout_width="wrap_content" android:layout_height="wrap_content"
-                        android:thumb="@drawable/switch_thumb" app:track="@drawable/switch_track"/>
-                </LinearLayout>
-                <TextView android:id="@+id/timeText"
+                    android:layout_marginTop="12dp" android:overScrollMode="never"/>
+                <TextView android:id="@+id/emptyText"
                     android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:text="07:00" android:textSize="64sp"
-                    android:fontFamily="sans-serif-light" android:textColor="@color/ink"
-                    android:layout_marginTop="4dp" android:clickable="true" android:focusable="true"
-                    android:background="?attr/selectableItemBackground"/>
+                    android:text="Пока пусто. Добавь первый будильник."
+                    android:textSize="13sp" android:textColor="@color/ink_faint"
+                    android:layout_marginTop="12dp" android:visibility="gone"/>
                 <TextView android:id="@+id/countdownText"
                     android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:text="будильник выключен" android:textSize="14sp"
-                    android:textColor="@color/sun" android:layout_marginBottom="14dp"/>
-                <Button android:id="@+id/pickTime"
+                    android:text="нет активных будильников"
+                    android:textSize="13sp" android:textColor="@color/ink_faint"
+                    android:layout_marginTop="12dp"/>
+                <Button android:id="@+id/addAlarm"
                     android:layout_width="match_parent" android:layout_height="48dp"
-                    android:text="Изменить время" android:textColor="@color/ink"
-                    android:textAllCaps="false" android:background="@drawable/btn_ghost"/>
+                    android:text="＋ Добавить будильник" android:textColor="@color/ink"
+                    android:textAllCaps="false" android:background="@drawable/btn_ghost"
+                    android:layout_marginTop="14dp"/>
             </LinearLayout>
 
-            <TextView style="@style/Label" android:text="Мелодии по погоде"
-                android:layout_marginBottom="4dp"/>
-            <TextView
-                android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:text="Нажми на чип, чтобы послушать" android:textSize="12sp"
-                android:textColor="@color/ink_faint" android:layout_marginBottom="10dp"/>
+            <TextView style="@style/Label" android:text="Мелодии · превью"
+                android:layout_marginBottom="10dp"/>
             <HorizontalScrollView
                 android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:scrollbars="horizontal" android:scrollbarSize="3dp"
+                android:scrollbars="horizontal" android:fadeScrollbars="false"
+                android:scrollbarSize="4dp"
                 android:scrollbarThumbHorizontal="@drawable/scrollbar_thumb"
                 android:layout_marginBottom="14dp">
                 <LinearLayout

@@ -2,7 +2,7 @@ package ru.yoink.weatheralarm;
 
 import android.Manifest;
 import android.app.AlarmManager;
-import android.app.TimePickerDialog;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.media.MediaPlayer;
@@ -13,35 +13,42 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.PowerManager;
 import android.provider.Settings;
-import android.view.HapticFeedbackConstants;
+import android.view.View;
 import android.view.animation.Animation;
 import android.view.animation.LinearInterpolator;
 import android.view.animation.RotateAnimation;
 import android.widget.Button;
-import android.widget.CompoundButton;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
+import androidx.recyclerview.widget.ItemTouchHelper;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+import com.google.android.material.snackbar.Snackbar;
+import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-public class MainActivity extends AppCompatActivity {
+public class MainActivity extends AppCompatActivity implements AlarmAdapter.Listener {
 
     private final Handler ui = new Handler(Looper.getMainLooper());
     private final Map<WeatherClient.Category, TextView> chips = new EnumMap<>(WeatherClient.Category.class);
     private final Map<WeatherClient.Category, Integer> icons = new EnumMap<>(WeatherClient.Category.class);
+    private final List<Alarm> alarms = new ArrayList<>();
 
     private WeatherSceneView scene;
-    private TextView timeText, countdownText, tempText, categoryText, cityLabel, updatedLabel, batteryStatus;
+    private TextView countdownText, emptyText, tempText, categoryText, cityLabel, updatedLabel, batteryStatus;
     private ImageView weatherIcon;
     private ImageButton refresh;
-    private CompoundButton enabled;
+    private AlarmAdapter adapter;
     private MediaPlayer preview;
     private TextView previewChip;
     private boolean destroyed;
@@ -70,14 +77,12 @@ public class MainActivity extends AppCompatActivity {
         updatedLabel = findViewById(R.id.updatedLabel);
         tempText = findViewById(R.id.tempText);
         categoryText = findViewById(R.id.categoryText);
-        timeText = findViewById(R.id.timeText);
         countdownText = findViewById(R.id.countdownText);
-        enabled = findViewById(R.id.enabled);
+        emptyText = findViewById(R.id.emptyText);
         refresh = findViewById(R.id.refresh);
         batteryStatus = findViewById(R.id.batteryStatus);
         EditText city = findViewById(R.id.city);
         Button saveCity = findViewById(R.id.saveCity);
-        Button pickTime = findViewById(R.id.pickTime);
         Button test = findViewById(R.id.test);
         Button stop = findViewById(R.id.stop);
 
@@ -101,10 +106,27 @@ public class MainActivity extends AppCompatActivity {
             e.getValue().setOnClickListener(v -> preview(cat, (TextView) v));
         }
 
-        city.setText(Prefs.getString(this, "city", ""));
-        updateTimeText();
-        enabled.setChecked(Prefs.getBoolean(this, "enabled", false));
+        RecyclerView list = findViewById(R.id.alarmsList);
+        list.setLayoutManager(new LinearLayoutManager(this));
+        list.setNestedScrollingEnabled(false);
+        adapter = new AlarmAdapter(this);
+        list.setAdapter(adapter);
+        new ItemTouchHelper(new ItemTouchHelper.SimpleCallback(0,
+                ItemTouchHelper.LEFT | ItemTouchHelper.RIGHT) {
+            @Override public boolean onMove(@NonNull RecyclerView rv,
+                                            @NonNull RecyclerView.ViewHolder vh, @NonNull RecyclerView.ViewHolder t) {
+                return false;
+            }
+            @Override public void onSwiped(@NonNull RecyclerView.ViewHolder vh, int dir) {
+                int pos = vh.getBindingAdapterPosition();
+                if (pos != RecyclerView.NO_POSITION) deleteWithUndo(adapter.itemAt(pos));
+            }
+        }).attachToRecyclerView(list);
 
+        findViewById(R.id.addAlarm).setOnClickListener(v ->
+                startActivity(new Intent(this, AlarmEditActivity.class)));
+
+        city.setText(Prefs.getString(this, "city", ""));
         saveCity.setOnClickListener(v -> {
             String name = city.getText().toString().trim();
             if (name.isEmpty()) return;
@@ -123,31 +145,10 @@ public class MainActivity extends AppCompatActivity {
             }).start();
         });
 
-        pickTime.setOnClickListener(v -> showPicker());
-        timeText.setOnClickListener(v -> showPicker());
-
-        enabled.setOnCheckedChangeListener((b, checked) -> {
-            b.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
-            Prefs.putBoolean(this, "enabled", checked);
-            if (checked) {
-                AlarmManager am = getSystemService(AlarmManager.class);
-                if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) {
-                    toast("Разреши точные будильники в настройках");
-                    startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM));
-                    return;
-                }
-                AlarmScheduler.scheduleDaily(this);
-                toast("Будильник на " + timeText.getText());
-            } else {
-                AlarmScheduler.cancelAll(this);
-            }
-            updateCountdown();
-        });
-
         refresh.setOnClickListener(v -> loadWeather());
 
         test.setOnClickListener(v -> {
-            v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+            v.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP);
             stopPreviewNow();
             ContextCompat.startForegroundService(this,
                     new Intent(this, AlarmService.class).setAction(AlarmService.ACTION_TEST));
@@ -167,15 +168,92 @@ public class MainActivity extends AppCompatActivity {
         ui.post(tick);
     }
 
-    private void showPicker() {
-        new TimePickerDialog(this, android.R.style.Theme_Material_Dialog, (view, h, m) -> {
-            Prefs.putInt(this, "hour", h);
-            Prefs.putInt(this, "minute", m);
-            updateTimeText();
-            if (enabled.isChecked()) AlarmScheduler.scheduleDaily(this);
-            updateCountdown();
-        }, Prefs.getInt(this, "hour", 7), Prefs.getInt(this, "minute", 0), true).show();
+    // ---- Список будильников ----
+
+    private void loadAlarms() {
+        Context app = getApplicationContext();
+        AppDb.IO.execute(() -> {
+            AppDb.migrateLegacyPrefs(app);
+            List<Alarm> all = AppDb.get(app).alarms().getAll();
+            ui.post(() -> {
+                if (destroyed) return;
+                alarms.clear();
+                alarms.addAll(all);
+                adapter.submit(all);
+                emptyText.setVisibility(all.isEmpty() ? View.VISIBLE : View.GONE);
+                updateCountdown();
+            });
+        });
     }
+
+    @Override public void onToggle(Alarm a, boolean enabled) {
+        if (enabled && Build.VERSION.SDK_INT >= 31) {
+            AlarmManager am = getSystemService(AlarmManager.class);
+            if (!am.canScheduleExactAlarms()) {
+                toast("Разреши точные будильники в настройках");
+                startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM));
+                loadAlarms(); // вернуть тумблер в реальное состояние
+                return;
+            }
+        }
+        Context app = getApplicationContext();
+        AppDb.IO.execute(() -> {
+            AppDb.get(app).alarms().setEnabled(a.id, enabled);
+            a.enabled = enabled;
+            if (enabled) AlarmScheduler.scheduleSync(app, a);
+            else AlarmScheduler.cancel(app, a.id);
+        });
+        loadAlarms(); // задача встанет в очередь IO после записи
+    }
+
+    @Override public void onOpen(Alarm a) {
+        startActivity(new Intent(this, AlarmEditActivity.class)
+                .putExtra(AlarmScheduler.EXTRA_ALARM_ID, a.id));
+    }
+
+    private void deleteWithUndo(Alarm a) {
+        Context app = getApplicationContext();
+        AppDb.IO.execute(() -> {
+            AppDb.get(app).alarms().delete(a);
+            AlarmScheduler.cancel(app, a.id);
+        });
+        loadAlarms();
+        Snackbar.make(findViewById(android.R.id.content), "Будильник удалён", Snackbar.LENGTH_LONG)
+                .setAction("Вернуть", v -> {
+                    AppDb.IO.execute(() -> {
+                        AppDb.get(app).alarms().insert(a); // id сохраняется
+                        if (a.enabled) AlarmScheduler.scheduleSync(app, a);
+                    });
+                    loadAlarms();
+                })
+                .show();
+    }
+
+    private void updateCountdown() {
+        long now = System.currentTimeMillis();
+        long best = Long.MAX_VALUE;
+        Alarm bestA = null;
+        for (Alarm a : alarms) {
+            if (!a.enabled) continue;
+            long t = AlarmScheduler.nextTrigger(a, now);
+            if (t > 0 && t < best) { best = t; bestA = a; }
+        }
+        if (bestA == null) {
+            countdownText.setText("нет активных будильников");
+            countdownText.setTextColor(ContextCompat.getColor(this, R.color.ink_faint));
+            return;
+        }
+        long diff = Math.max(0, best - now);
+        long h = diff / 3_600_000, m = (diff % 3_600_000) / 60_000, s = (diff % 60_000) / 1000;
+        String when = h > 0
+                ? String.format(Locale.getDefault(), "%d ч %02d мин %02d с", h, m, s)
+                : String.format(Locale.getDefault(), "%d мин %02d с", m, s);
+        String name = bestA.label.isEmpty() ? "" : "«" + bestA.label + "» ";
+        countdownText.setText(name + "прозвенит через " + when);
+        countdownText.setTextColor(ContextCompat.getColor(this, R.color.sun));
+    }
+
+    // ---- Погода (без изменений относительно v0.2) ----
 
     private void loadWeather() {
         applyWeather(cached());
@@ -238,7 +316,7 @@ public class MainActivity extends AppCompatActivity {
             preview.start();
             previewChip = chip;
             chip.setSelected(true);
-            chip.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+            chip.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP);
             ui.postDelayed(stopPreviewTask, 4000);
         } catch (Exception e) { toast("Не удалось воспроизвести"); }
     }
@@ -253,25 +331,6 @@ public class MainActivity extends AppCompatActivity {
         if (previewChip != null) { previewChip.setSelected(false); previewChip = null; }
     }
 
-    private void updateTimeText() {
-        timeText.setText(String.format(Locale.getDefault(), "%02d:%02d",
-                Prefs.getInt(this, "hour", 7), Prefs.getInt(this, "minute", 0)));
-    }
-
-    private void updateCountdown() {
-        if (!enabled.isChecked()) {
-            countdownText.setText("будильник выключен");
-            countdownText.setTextColor(ContextCompat.getColor(this, R.color.ink_faint));
-            return;
-        }
-        long diff = Math.max(0, AlarmScheduler.nextTriggerTime(this) - System.currentTimeMillis());
-        long h = diff / 3_600_000, m = (diff % 3_600_000) / 60_000, s = (diff % 60_000) / 1000;
-        countdownText.setText(h > 0
-                ? String.format(Locale.getDefault(), "прозвенит через %d ч %02d мин %02d с", h, m, s)
-                : String.format(Locale.getDefault(), "прозвенит через %d мин %02d с", m, s));
-        countdownText.setTextColor(ContextCompat.getColor(this, R.color.sun));
-    }
-
     private void updateBattery() {
         PowerManager pm = getSystemService(PowerManager.class);
         boolean ok = pm.isIgnoringBatteryOptimizations(getPackageName());
@@ -279,7 +338,7 @@ public class MainActivity extends AppCompatActivity {
         batteryStatus.setTextColor(ContextCompat.getColor(this, ok ? R.color.success : R.color.warning));
     }
 
-    @Override protected void onResume() { super.onResume(); updateBattery(); }
+    @Override protected void onResume() { super.onResume(); updateBattery(); loadAlarms(); }
     @Override protected void onPause() { stopPreviewNow(); super.onPause(); }
     @Override protected void onDestroy() {
         destroyed = true;
