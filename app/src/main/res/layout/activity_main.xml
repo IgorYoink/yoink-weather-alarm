@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+
+    <ru.yoink.weatheralarm.WeatherSceneView
+        android:id="@+id/scene"
+        android:layout_width="match_parent" android:layout_height="match_parent"/>
+
+    <ScrollView
+        android:layout_width="match_parent" android:layout_height="match_parent"
+        android:fitsSystemWindows="true" android:fillViewport="true"
+        android:scrollbars="vertical" android:fadeScrollbars="false"
+        android:scrollbarSize="4dp" android:scrollbarThumbVertical="@drawable/scrollbar_thumb">
+
+        <LinearLayout
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:padding="20dp">
+
+            <LinearLayout
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="horizontal" android:gravity="center_vertical"
+                android:layout_marginBottom="14dp">
+                <TextView style="@style/Label" android:layout_width="0dp" android:layout_weight="1"
+                    android:text="Yoink · Погодный будильник"/>
+                <ImageButton android:id="@+id/refresh"
+                    android:layout_width="40dp" android:layout_height="40dp"
+                    android:src="@drawable/ic_refresh" android:contentDescription="Обновить погоду"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    app:tint="@color/ink_muted"/>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical" android:background="@drawable/card_glass"
+                android:padding="20dp" android:layout_marginBottom="14dp">
+                <LinearLayout
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:gravity="center_vertical">
+                    <ImageView android:id="@+id/weatherIcon"
+                        android:layout_width="44dp" android:layout_height="44dp"
+                        android:src="@drawable/ic_cloud" android:contentDescription="Погода"/>
+                    <LinearLayout
+                        android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                        android:orientation="vertical" android:layout_marginStart="14dp">
+                        <TextView android:id="@+id/cityLabel"
+                            android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="Город не выбран" android:textSize="16sp"
+                            android:fontFamily="sans-serif-medium" android:textColor="@color/ink"/>
+                        <TextView android:id="@+id/updatedLabel"
+                            android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:text="последние данные" android:textSize="12sp"
+                            android:textColor="@color/ink_faint"/>
+                    </LinearLayout>
+                </LinearLayout>
+                <LinearLayout
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:gravity="bottom"
+                    android:layout_marginTop="10dp">
+                    <TextView android:id="@+id/tempText"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="—" android:textSize="52sp"
+                        android:fontFamily="sans-serif-light" android:textColor="@color/ink"/>
+                    <TextView android:id="@+id/categoryText"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="Погода" android:textSize="20sp"
+                        android:fontFamily="sans-serif-medium" android:textColor="@color/sun"
+                        android:layout_marginStart="12dp" android:layout_marginBottom="8dp"/>
+                </LinearLayout>
+                <TextView
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="Мелодия будильника подберётся под эту погоду"
+                    android:textSize="12sp" android:textColor="@color/ink_muted"
+                    android:layout_marginTop="4dp"/>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical" android:background="@drawable/card_glass"
+                android:padding="20dp" android:layout_marginBottom="14dp">
+                <LinearLayout
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="horizontal" android:gravity="center_vertical">
+                    <TextView style="@style/Label" android:layout_width="0dp" android:layout_weight="1"
+                        android:text="Будильник"/>
+                    <androidx.appcompat.widget.SwitchCompat
+                        android:id="@+id/enabled"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:thumb="@drawable/switch_thumb" app:track="@drawable/switch_track"/>
+                </LinearLayout>
+                <TextView android:id="@+id/timeText"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="07:00" android:textSize="64sp"
+                    android:fontFamily="sans-serif-light" android:textColor="@color/ink"
+                    android:layout_marginTop="4dp" android:clickable="true" android:focusable="true"
+                    android:background="?attr/selectableItemBackground"/>
+                <TextView android:id="@+id/countdownText"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="будильник выключен" android:textSize="14sp"
+                    android:textColor="@color/sun" android:layout_marginBottom="14dp"/>
+                <Button android:id="@+id/pickTime"
+                    android:layout_width="match_parent" android:layout_height="48dp"
+                    android:text="Изменить время" android:textColor="@color/ink"
+                    android:textAllCaps="false" android:background="@drawable/btn_ghost"/>
+            </LinearLayout>
+
+            <TextView style="@style/Label" android:text="Мелодии по погоде"
+                android:layout_marginBottom="4dp"/>
+            <TextView
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="Нажми на чип, чтобы послушать" android:textSize="12sp"
+                android:textColor="@color/ink_faint" android:layout_marginBottom="10dp"/>
+            <HorizontalScrollView
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:scrollbars="horizontal" android:scrollbarSize="3dp"
+                android:scrollbarThumbHorizontal="@drawable/scrollbar_thumb"
+                android:layout_marginBottom="14dp">
+                <LinearLayout
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+                    <TextView android:id="@+id/chipClear" style="@style/WeatherChip"
+                        android:text="Ясно" app:drawableTopCompat="@drawable/ic_sun"/>
+                    <TextView android:id="@+id/chipCloudy" style="@style/WeatherChip"
+                        android:text="Облачно" app:drawableTopCompat="@drawable/ic_cloud"/>
+                    <TextView android:id="@+id/chipRain" style="@style/WeatherChip"
+                        android:text="Дождь" app:drawableTopCompat="@drawable/ic_rain"/>
+                    <TextView android:id="@+id/chipSnow" style="@style/WeatherChip"
+                        android:text="Снег" app:drawableTopCompat="@drawable/ic_snow"/>
+                    <TextView android:id="@+id/chipThunder" style="@style/WeatherChip"
+                        android:text="Гроза" app:drawableTopCompat="@drawable/ic_thunder"/>
+                    <TextView android:id="@+id/chipFog" style="@style/WeatherChip"
+                        android:text="Туман" app:drawableTopCompat="@drawable/ic_fog"/>
+                    <TextView android:id="@+id/chipDefault" style="@style/WeatherChip"
+                        android:text="Обычный" app:drawableTopCompat="@drawable/ic_bell"/>
+                </LinearLayout>
+            </HorizontalScrollView>
+
+            <LinearLayout
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical" android:background="@drawable/card_glass"
+                android:padding="20dp" android:layout_marginBottom="14dp">
+                <TextView style="@style/Label" android:text="Город"
+                    android:drawablePadding="6dp" android:layout_marginBottom="10dp"/>
+                <EditText android:id="@+id/city"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:hint="Например, Лыткарино" android:inputType="textCapWords"
+                    android:background="@drawable/input_glass" android:padding="14dp"
+                    android:textSize="15sp" android:layout_marginBottom="10dp"/>
+                <Button android:id="@+id/saveCity"
+                    android:layout_width="match_parent" android:layout_height="48dp"
+                    android:text="Сохранить город" android:textColor="@color/ink"
+                    android:textAllCaps="false" android:background="@drawable/btn_ghost"/>
+            </LinearLayout>
+
+            <Button android:id="@+id/test"
+                android:layout_width="match_parent" android:layout_height="56dp"
+                android:text="Проверить будильник сейчас" android:textColor="@color/btn_primary_text"
+                android:textAllCaps="false" android:textSize="16sp" android:fontFamily="sans-serif-medium"
+                android:background="@drawable/btn_primary"
+                android:drawableStart="@drawable/ic_play" android:drawablePadding="8dp"
+                android:drawableTint="@color/btn_primary_text"
+                android:layout_marginBottom="10dp"/>
+            <Button android:id="@+id/stop"
+                android:layout_width="match_parent" android:layout_height="48dp"
+                android:text="Остановить звук" android:textColor="@color/ink"
+                android:textAllCaps="false" android:background="@drawable/btn_ghost"
+                android:drawableStart="@drawable/ic_stop" android:drawablePadding="8dp"
+                android:drawableTint="@color/ink"
+                android:layout_marginBottom="14dp"/>
+
+            <LinearLayout android:id="@+id/battery"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="horizontal" android:gravity="center_vertical"
+                android:background="@drawable/card_glass" android:padding="16dp"
+                android:clickable="true" android:focusable="true">
+                <ImageView
+                    android:layout_width="24dp" android:layout_height="24dp"
+                    android:src="@drawable/ic_battery" app:tint="@color/ink_muted"
+                    android:contentDescription="Батарея"/>
+                <LinearLayout
+                    android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                    android:orientation="vertical" android:layout_marginStart="12dp">
+                    <TextView
+                        android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="Оптимизация батареи" android:textSize="14sp"
+                        android:fontFamily="sans-serif-medium" android:textColor="@color/ink"/>
+                    <TextView android:id="@+id/batteryStatus"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:text="проверить" android:textSize="12sp"
+                        android:textColor="@color/warning"/>
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="yoink.ru · погодный будильник" android:textSize="11sp"
+                android:textColor="@color/ink_faint" android:gravity="center"
+                android:layout_marginTop="18dp" android:layout_marginBottom="8dp"/>
+        </LinearLayout>
+    </ScrollView>
+</FrameLayout>

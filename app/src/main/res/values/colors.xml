@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="night_900">#070B1E</color>
+    <color name="night_800">#0B1026</color>
+    <color name="glass">#B3101838</color>
+    <color name="glass_stroke">#2EFFFFFF</color>
+    <color name="ink">#F4F1EA</color>
+    <color name="ink_muted">#A7AFD0</color>
+    <color name="ink_faint">#6E7699</color>
+    <color name="sun">#FFC24D</color>
+    <color name="sun_deep">#FF8A3D</color>
+    <color name="rain">#5FD4FF</color>
+    <color name="snow">#CFEFFF</color>
+    <color name="thunder">#B78CFF</color>
+    <color name="fog">#9FB2C8</color>
+    <color name="success">#7DF0B2</color>
+    <color name="warning">#FFC24D</color>
+    <color name="danger">#FF6B6B</color>
+    <color name="btn_primary_text">#2A1608</color>
+</resources>
